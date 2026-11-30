@@ -2,6 +2,7 @@ package com.example.vishal.ecommerce_backend.controller;
 
 import com.example.vishal.ecommerce_backend.entity.Category;
 import com.example.vishal.ecommerce_backend.service.CategoryService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,11 +14,13 @@ public class CategoryController {
     private final CategoryService service;
 
     public CategoryController(CategoryService service) {
+
         this.service = service;
     }
 
     @PostMapping()
-    public Category addCategory(@RequestBody Category category) {
+    public Category addCategory(@Valid @RequestBody Category category) {
+
         return service.addCategory(category);
     }
 
@@ -32,7 +35,7 @@ public class CategoryController {
     }
 
     @PutMapping("{id}")
-    public Category updateCategory(@RequestBody Category category, @PathVariable Long id) {
+    public Category updateCategory(@Valid @RequestBody Category category, @PathVariable Long id) {
         return service.updateCategory(id, category);
     }
 
