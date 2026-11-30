@@ -14,13 +14,11 @@ public class CategoryController {
     private final CategoryService service;
 
     public CategoryController(CategoryService service) {
-
         this.service = service;
     }
 
     @PostMapping()
     public Category addCategory(@Valid @RequestBody Category category) {
-
         return service.addCategory(category);
     }
 

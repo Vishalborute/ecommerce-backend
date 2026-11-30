@@ -10,6 +10,7 @@ import java.util.List;
 
 @Service
 public class CategoryService {
+
     private final CategoryRepository repository;
 
     public CategoryService(CategoryRepository repository) {
@@ -26,6 +27,10 @@ public class CategoryService {
                 );
     }
 
+    public Category getCategoryById(Long id){
+        return findCategoryById(id);
+    }
+
     public Category addCategory(Category category) {
 
         if (repository.existsByName(category.getName())) {
@@ -37,6 +42,7 @@ public class CategoryService {
         return repository.save(category);
     }
 
+
     public List<Category> getAllCategories() {
         return repository.findAll();
     }
@@ -46,7 +52,15 @@ public class CategoryService {
     }
 
     public Category updateCategory(Long id, Category category) {
+
         Category updatedCategory = findCategoryById(id);
+
+        if (repository.existsByName(category.getName())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "category name already exists"
+            );
+        }
         updatedCategory.setName(category.getName());
         return repository.save(updatedCategory);
     }
