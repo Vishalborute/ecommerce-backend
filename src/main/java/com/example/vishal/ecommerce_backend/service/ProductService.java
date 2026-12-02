@@ -1,5 +1,7 @@
 package com.example.vishal.ecommerce_backend.service;
 
+import com.example.vishal.ecommerce_backend.dto.ProductRequestDTO;
+import com.example.vishal.ecommerce_backend.dto.ProductResponseDTO;
 import com.example.vishal.ecommerce_backend.entity.Category;
 import com.example.vishal.ecommerce_backend.entity.Product;
 import com.example.vishal.ecommerce_backend.repository.ProductRepository;
@@ -26,26 +28,30 @@ public class ProductService {
     }
 
 
-    // add the product
-    public Product addProduct(Product product) {
-
-        // validate the request url has category and its category id
-        if (product.getCategory() == null ||
-                product.getCategory().getId() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "category id is required"
-            );
-        }
+    // add  product
+    public ProductResponseDTO addProduct(ProductRequestDTO requestDTO) {
 
         //validate if product name already exits or not
-        if (productRepository.existsByName(product.getName())) {
+        if (productRepository.existsByName(requestDTO.getName())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "product name already exists");
         }
 
-        Category category = categoryService.getCategoryById(product.getCategory().getId());
+        //check if the category in which product is added exists
+        Category category = categoryService.getCategoryById(requestDTO.getCategoryId());
+
+        Product product = new Product();
+
+        product.setName(requestDTO.getName());
+        product.setPrice(requestDTO.getPrice());
         product.setCategory(category);
-        return productRepository.save(product);
+        productRepository.save(product);
+
+        ProductResponseDTO responseDTO = new ProductResponseDTO();
+        responseDTO.setName(product.getName());
+        responseDTO.setPrice(product.getPrice());
+        responseDTO.setCategoryName(product.getCategory().getName());
+
+        return responseDTO;
     }
 
 
@@ -55,38 +61,37 @@ public class ProductService {
     }
 
 
-    // get all the products
+    // get all products
     public List<Product> getAllProduct() {
+        List<Product> list = productRepository.findAll();
+
+        if (list.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "no products found"
+            );
+        }
         return productRepository.findAll();
     }
 
 
-    //update product method
-    public Product updateProduct(Product updatedProduct, Long id) {
+    //update product
+    public Product updateProduct(ProductRequestDTO requestDTO, Long id) {
 
         Product product = findProductById(id);
-
-        // check if category or category id exits
-        if (updatedProduct.getCategory() == null || updatedProduct.getCategory().getId() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Category ID is missing"
-            );
-        }
-
-        Category category = categoryService.getCategoryById(updatedProduct.getCategory().getId());
+        Category category = categoryService.getCategoryById(requestDTO.getCategoryId());
 
         // leave the current product and check if other product have the same name
-        if (productRepository.existsByNameAndIdNot(updatedProduct.getName(), id)) {
+        if (productRepository.existsByNameAndIdNot(requestDTO.getName(), id)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "product name already exists"
             );
         }
 
-        product.setName(updatedProduct.getName());
+        product.setName(requestDTO.getName());
         product.setCategory(category);
-        product.setPrice(updatedProduct.getPrice());
+        product.setPrice(requestDTO.getPrice());
 
         return productRepository.save(product);
     }

@@ -1,5 +1,7 @@
 package com.example.vishal.ecommerce_backend.controller;
 
+import com.example.vishal.ecommerce_backend.dto.ProductRequestDTO;
+import com.example.vishal.ecommerce_backend.dto.ProductResponseDTO;
 import com.example.vishal.ecommerce_backend.entity.Product;
 import com.example.vishal.ecommerce_backend.service.ProductService;
 import jakarta.validation.Valid;
@@ -18,8 +20,8 @@ public class ProductController {
     }
 
     @PostMapping()
-    public Product addProduct(@Valid @RequestBody Product product) {
-        return productService.addProduct(product);
+    public ProductResponseDTO addProduct(@Valid @RequestBody ProductRequestDTO requestDTO) {
+        return productService.addProduct(requestDTO);
     }
 
     @GetMapping("{id}")
@@ -33,8 +35,8 @@ public class ProductController {
     }
 
     @PutMapping("{id}")
-    public Product updateProduct(@Valid @RequestBody Product product, @PathVariable Long id) {
-        return productService.updateProduct(product, id);
+    public Product updateProduct(@Valid @RequestBody ProductRequestDTO requestDTO, @PathVariable Long id) {
+        return productService.updateProduct(requestDTO, id);
     }
 
     @DeleteMapping("{id}")

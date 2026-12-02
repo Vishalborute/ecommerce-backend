@@ -1,5 +1,6 @@
 package com.example.vishal.ecommerce_backend.controller;
 
+import com.example.vishal.ecommerce_backend.dto.CategoryRequestDTO;
 import com.example.vishal.ecommerce_backend.entity.Category;
 import com.example.vishal.ecommerce_backend.service.CategoryService;
 import jakarta.validation.Valid;
@@ -8,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/categories")
+@RequestMapping("/api/category")
 public class CategoryController {
 
     private final CategoryService service;
@@ -18,8 +19,8 @@ public class CategoryController {
     }
 
     @PostMapping()
-    public Category addCategory(@Valid @RequestBody Category category) {
-        return service.addCategory(category);
+    public Category addCategory(@Valid @RequestBody CategoryRequestDTO requestDTO) {
+        return service.addCategory(requestDTO);
     }
 
     @GetMapping("{id}")
@@ -27,7 +28,7 @@ public class CategoryController {
         return service.getById(id);
     }
 
-    @GetMapping("getAll")
+    @GetMapping()
     public List<Category> getAllCategories() {
         return service.getAllCategories();
     }

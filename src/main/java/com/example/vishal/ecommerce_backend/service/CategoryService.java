@@ -1,5 +1,6 @@
 package com.example.vishal.ecommerce_backend.service;
 
+import com.example.vishal.ecommerce_backend.dto.CategoryRequestDTO;
 import com.example.vishal.ecommerce_backend.entity.Category;
 import com.example.vishal.ecommerce_backend.repository.CategoryRepository;
 import com.example.vishal.ecommerce_backend.repository.ProductRepository;
@@ -34,20 +35,32 @@ public class CategoryService {
         return findCategoryById(id);
     }
 
-    public Category addCategory(Category category) {
+    public Category addCategory(CategoryRequestDTO requestDTO) {
 
-        if (repository.existsByName(category.getName())) {
+        if (repository.existsByName(requestDTO.getName())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "category name already exists"
+                    "category name already exists. Use other name"
             );
         }
+
+        Category category = new Category();
+        category.setName(requestDTO.getName());
+
         return repository.save(category);
     }
 
 
     public List<Category> getAllCategories() {
-        return repository.findAll();
+        List<Category> list = repository.findAll();
+        if (list.isEmpty()){
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "no category found"
+            );
+        }
+
+        return list;
     }
 
     public Category getById(Long id) {
