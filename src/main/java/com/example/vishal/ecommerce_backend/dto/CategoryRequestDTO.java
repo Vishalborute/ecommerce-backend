@@ -8,6 +8,4 @@ public class CategoryRequestDTO {
 
     @NotBlank(message = "category name is required")
     private String name;
-
-
 }

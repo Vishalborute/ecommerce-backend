@@ -1,6 +1,7 @@
 package com.example.vishal.ecommerce_backend.service;
 
 import com.example.vishal.ecommerce_backend.dto.CategoryRequestDTO;
+import com.example.vishal.ecommerce_backend.dto.CategoryResponseDTO;
 import com.example.vishal.ecommerce_backend.entity.Category;
 import com.example.vishal.ecommerce_backend.repository.CategoryRepository;
 import com.example.vishal.ecommerce_backend.repository.ProductRepository;
@@ -8,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -16,73 +18,104 @@ public class CategoryService {
     private final CategoryRepository repository;
     private final ProductRepository productRepository;
 
+    // construction bean injection
     public CategoryService(CategoryRepository repository, ProductRepository productRepository) {
         this.repository = repository;
         this.productRepository = productRepository;
     }
 
+    // private method to check if category is present
     private Category findCategoryById(Long id) {
         return repository.findById(id)
                 .orElseThrow(
                         () -> new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,  // Status: 404 Not Found
+                                HttpStatus.NOT_FOUND,
                                 "Category not found"
                         )
                 );
     }
 
+    // private method to convert category to convertToResponseDTO
+    private CategoryResponseDTO convertToResponseDTO(
+            Category category) {
+
+        CategoryResponseDTO responseDTO = new CategoryResponseDTO();
+
+        responseDTO.setId(category.getId());
+        responseDTO.setName(category.getName());
+
+        long count = productRepository.countByCategoryId(
+                category.getId()
+        );
+
+        responseDTO.setProductCount(count);
+
+        return responseDTO;
+    }
+
+    // helper method to access findCategoryById method to other classes
     public Category getCategoryById(Long id) {
         return findCategoryById(id);
     }
 
-    public Category addCategory(CategoryRequestDTO requestDTO) {
+
+    // add category
+    public CategoryResponseDTO addCategory(CategoryRequestDTO requestDTO) {
 
         if (repository.existsByName(requestDTO.getName())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "category name already exists. Use other name"
+                    "Category name already exists"
             );
         }
 
         Category category = new Category();
         category.setName(requestDTO.getName());
 
-        return repository.save(category);
+        Category savedCategory = repository.save(category);
+
+        return convertToResponseDTO(savedCategory);
     }
 
 
-    public List<Category> getAllCategories() {
+    // get all the categories
+    public List<CategoryResponseDTO> getAllCategories() {
         List<Category> list = repository.findAll();
-        if (list.isEmpty()){
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
-                    "no category found"
-            );
+        List<CategoryResponseDTO> responseDTO = new ArrayList<>();
+
+        for (Category category : list) {
+            responseDTO.add(convertToResponseDTO(category));
         }
 
-        return list;
+        return responseDTO;
     }
 
-    public Category getById(Long id) {
-        return findCategoryById(id);
+    // get category by id
+    public CategoryResponseDTO getById(Long id) {
+        Category category = findCategoryById(id);
+        return convertToResponseDTO(category);
     }
 
 
-    // updating category
-    public Category updateCategory(Long id, Category category) {
+    // update category
+    public CategoryResponseDTO updateCategory(CategoryRequestDTO requestDTO, Long id) {
 
-        Category updatedCategory = findCategoryById(id);
+        Category category = findCategoryById(id);
 
-        // here if the name is same for the updating field then we'll receive 'category name exists' warning
-        // to avoid this we have to leave the current row and check other rows for the same category name
-        if (repository.existsByNameAndIdNot(category.getName(), category.getId())) {
+        if (repository.existsByNameAndIdNot(
+                requestDTO.getName(), id)) {
+
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "category name already exists"
+                    "Category name already exists"
             );
         }
-        updatedCategory.setName(category.getName());
-        return repository.save(updatedCategory);
+
+        category.setName(requestDTO.getName());
+
+        Category updatedCategory = repository.save(category);
+
+        return convertToResponseDTO(updatedCategory);
     }
 
 

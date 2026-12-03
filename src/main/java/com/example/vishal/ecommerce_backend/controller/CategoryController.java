@@ -1,7 +1,7 @@
 package com.example.vishal.ecommerce_backend.controller;
 
 import com.example.vishal.ecommerce_backend.dto.CategoryRequestDTO;
-import com.example.vishal.ecommerce_backend.entity.Category;
+import com.example.vishal.ecommerce_backend.dto.CategoryResponseDTO;
 import com.example.vishal.ecommerce_backend.service.CategoryService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -19,23 +19,23 @@ public class CategoryController {
     }
 
     @PostMapping()
-    public Category addCategory(@Valid @RequestBody CategoryRequestDTO requestDTO) {
+    public CategoryResponseDTO addCategory(@Valid @RequestBody CategoryRequestDTO requestDTO) {
         return service.addCategory(requestDTO);
     }
 
     @GetMapping("{id}")
-    public Category getCategory(@PathVariable Long id) {
+    public CategoryResponseDTO getCategory(@PathVariable Long id) {
         return service.getById(id);
     }
 
     @GetMapping()
-    public List<Category> getAllCategories() {
+    public List<CategoryResponseDTO> getAllCategories() {
         return service.getAllCategories();
     }
 
     @PutMapping("{id}")
-    public Category updateCategory(@Valid @RequestBody Category category, @PathVariable Long id) {
-        return service.updateCategory(id, category);
+    public CategoryResponseDTO updateCategory(@Valid @RequestBody CategoryRequestDTO requestDTO, @PathVariable Long id) {
+        return service.updateCategory(requestDTO, id);
     }
 
     @DeleteMapping("{id}")
