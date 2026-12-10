@@ -9,6 +9,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 
 @RestController
 @RequestMapping("/api/products")
@@ -30,12 +33,52 @@ public class ProductController {
         return productService.getProduct(id);
     }
 
-    @GetMapping
+    @GetMapping("getAll")
     public ResponseEntity<Page<ProductResponseDTO>> getAllProducts(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+        /// this is how the url will look
+        //http://localhost:8080/api/products/getAll?page=0&size=5&sortBy=price&direction=asc
+        return ResponseEntity.ok(productService.getAllProducts(page, size, sortBy, direction));
+    }
 
-        return ResponseEntity.ok(productService.getAllProducts(page, size));
+    @GetMapping("search")
+    // here,in the url if keyword is not passed Spring Boot assigns null to it
+    // and allows the request to reach the service
+    public List<ProductResponseDTO> searchProducts(@RequestParam(required = false) String keyword) {
+        return productService.searchProduct(keyword);
+    }
+
+
+    // <---filter product by category--->
+    @GetMapping("category/{categoryId}")
+    public List<ProductResponseDTO> getProductsByCategory(@PathVariable Long categoryId) {
+        return productService.getProductsByCategory(categoryId);
+    }
+
+    // <---filter product by price--->
+    @GetMapping("price")
+    public List<ProductResponseDTO> getProductsByPrice(
+            @RequestParam BigDecimal minPrice,
+            @RequestParam BigDecimal maxPrice) {
+        return productService.getProductsByPrice(minPrice, maxPrice);
+    }
+
+
+    // <---filter products by price greater than a given price--->
+    @GetMapping("/price/greater-than")
+    public List<ProductResponseDTO> getProductsByPriceGreaterThan(
+            @RequestParam BigDecimal price) {
+        return productService.getProductsByPriceGreaterThan(price);
+    }
+
+    // <---filter products by price less than a given price--->
+    @GetMapping("/price/less-than")
+    public List<ProductResponseDTO> getProductsByPriceLessThan(
+            @RequestParam BigDecimal price) {
+        return productService.getProductsByPriceLessThan(price);
     }
 
     @PutMapping("{id}")

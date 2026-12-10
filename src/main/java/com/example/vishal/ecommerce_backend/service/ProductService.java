@@ -9,12 +9,13 @@ import com.example.vishal.ecommerce_backend.repository.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.awt.*;
-import java.util.ArrayList;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -81,10 +82,43 @@ public class ProductService {
 
 
     // get all products
-    public Page<ProductResponseDTO> getAllProducts(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+    // implemented pagination
+    public Page<ProductResponseDTO> getAllProducts(int page, int size, String sortBy, String direction) {
+
+        if (!List.of("id", "name", "price").contains(sortBy)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sorting field"
+            );
+        }
+
+        if (!direction.equalsIgnoreCase("asc") && !direction.equalsIgnoreCase("desc")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid sorting direction"
+            );
+        }
+        Sort sort;
+        if (direction.equalsIgnoreCase("desc")) {
+            sort = Sort.by(sortBy).descending();
+        } else {
+            sort = Sort.by(sortBy).ascending();
+        }
+
+
+        Pageable pageable = PageRequest.of(page, size, sort);
         Page<Product> products = productRepository.findAll(pageable);
         return products.map(this::convertToProductResponseDTO);
+    }
+
+    //filter products
+    public List<ProductResponseDTO> getProductsByCategory(Long categoryId) {
+        Category category = categoryService.getCategoryById(categoryId);
+
+        List<Product> products = productRepository.findByCategoryId(category.getId());
+        return products.stream()
+                .map(this::convertToProductResponseDTO)
+                .toList();
     }
 
 
@@ -156,5 +190,74 @@ public class ProductService {
         return "Product removed";
     }
 
+    //search product
+    public List<ProductResponseDTO> searchProduct(String keyword) {
+
+        if (keyword == null || keyword.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "keyword cannot be empty"
+            );
+        }
+        List<Product> products = productRepository.findByNameContainingIgnoreCase(keyword);
+
+        return products.stream()
+                .map(this::convertToProductResponseDTO)
+                .toList();
+    }
+
+    // <---filter products by price--->
+    public List<ProductResponseDTO> getProductsByPrice(BigDecimal minPrice, BigDecimal maxPrice) {
+
+        if (minPrice.compareTo(BigDecimal.ZERO) < 0 ||
+                maxPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Price should be positive"
+            );
+        }
+
+        if (minPrice.compareTo(maxPrice) > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "minimum price cannot be greater than maximum price"
+            );
+        }
+        List<Product> products = productRepository.findByPriceBetween(minPrice, maxPrice);
+
+        return products.stream()
+                .map(this::convertToProductResponseDTO)
+                .toList();
+    }
+
+    // <---filter products by price greater than a given price--->
+    public List<ProductResponseDTO> getProductsByPriceGreaterThan(BigDecimal price){
+        if (price.compareTo(BigDecimal.ZERO) < 0){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "price should be greater than 0"
+            );
+        }
+
+        List<Product> products = productRepository.findByPriceGreaterThan(price);
+        return products.stream()
+                .map(this::convertToProductResponseDTO)
+                .toList();
+    }
+
+    // <---filter products by price less than a given price--->
+    public List<ProductResponseDTO> getProductsByPriceLessThan(BigDecimal price){
+        if (price.compareTo(BigDecimal.ZERO) < 0){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "price should be greater than 0"
+            );
+        }
+
+        List<Product> products = productRepository.findByPriceLessThan(price);
+        return products.stream()
+                .map(this::convertToProductResponseDTO)
+                .toList();
+    }
 
 }
