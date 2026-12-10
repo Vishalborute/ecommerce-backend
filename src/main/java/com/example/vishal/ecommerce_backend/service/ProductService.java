@@ -6,6 +6,9 @@ import com.example.vishal.ecommerce_backend.dto.ProductResponseDTO;
 import com.example.vishal.ecommerce_backend.entity.Category;
 import com.example.vishal.ecommerce_backend.entity.Product;
 import com.example.vishal.ecommerce_backend.repository.ProductRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -78,17 +81,10 @@ public class ProductService {
 
 
     // get all products
-    public List<ProductResponseDTO> getAllProducts() {
-
-        List<Product> products = productRepository.findAll();
-
-        List<ProductResponseDTO> responseList = new ArrayList<>();
-
-        for (Product product : products) {
-            responseList.add(convertToProductResponseDTO(product));
-        }
-
-        return responseList;
+    public Page<ProductResponseDTO> getAllProducts(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Product> products = productRepository.findAll(pageable);
+        return products.map(this::convertToProductResponseDTO);
     }
 
 

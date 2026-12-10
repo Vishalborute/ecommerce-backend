@@ -5,9 +5,10 @@ import com.example.vishal.ecommerce_backend.dto.ProductRequestDTO;
 import com.example.vishal.ecommerce_backend.dto.ProductResponseDTO;
 import com.example.vishal.ecommerce_backend.service.ProductService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
@@ -29,10 +30,12 @@ public class ProductController {
         return productService.getProduct(id);
     }
 
-    @GetMapping()
-    public List<ProductResponseDTO> getAllProduct() {
+    @GetMapping
+    public ResponseEntity<Page<ProductResponseDTO>> getAllProducts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
 
-        return productService.getAllProducts();
+        return ResponseEntity.ok(productService.getAllProducts(page, size));
     }
 
     @PutMapping("{id}")
