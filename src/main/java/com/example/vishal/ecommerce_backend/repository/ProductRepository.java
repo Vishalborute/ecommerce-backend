@@ -2,20 +2,24 @@ package com.example.vishal.ecommerce_backend.repository;
 
 import com.example.vishal.ecommerce_backend.entity.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-public interface ProductRepository extends JpaRepository<Product, Long> {
+public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
 
     boolean existsByName(String name);
 
+    // this checks other product has the same product name with different Id not the current product we are checking
     boolean existsByNameAndIdNot(String name, Long id);
 
     // this method is important as it checks if a product has a category which is to be deleted
     // it returns true, if a product belongs to that category else false
     boolean existsByCategoryId(Long categoryId);
 
+
+    // used to count the products of each category
     long countByCategoryId(Long categoryId);
 
 

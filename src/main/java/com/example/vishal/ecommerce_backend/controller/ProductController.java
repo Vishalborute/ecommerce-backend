@@ -39,8 +39,8 @@ public class ProductController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "asc") String direction) {
-        /// this is how the url will look
-        //http://localhost:8080/api/products/getAll?page=0&size=5&sortBy=price&direction=asc
+        // this is how the url will look
+        // http://localhost:8080/api/products/getAll?page=0&size=5&sortBy=price&direction=asc
         return ResponseEntity.ok(productService.getAllProducts(page, size, sortBy, direction));
     }
 
