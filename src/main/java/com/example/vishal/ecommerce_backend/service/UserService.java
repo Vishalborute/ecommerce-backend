@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,11 +26,17 @@ public class UserService {
 
     // <---method to convert User to UserResponse--->
     private UserResponse convert(User user) {
-        return new UserResponse(
-                user.getUserId(),
-                user.getName(),
-                user.getEmail()
-        );
+
+        UserResponse response = new UserResponse();
+
+        response.setUserId(user.getUserId());
+        response.setName(user.getName());
+        response.setEmail(user.getEmail());
+        response.setPhoneNumber(user.getPhoneNumber());
+        response.setRole(user.getRole());
+        response.setCreatedAt(user.getCreatedAt());
+
+        return response;
     }
 
 
@@ -63,7 +70,7 @@ public class UserService {
 
     // <---get user by email --->
     public UserResponse getUserByEmail(String email) {
-        User user = userRepository.findByEmail(email).orElseThrow(
+        User user = userRepository.findByEmailAndIsDeletedFalse(email).orElseThrow(
                 () -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "user with not found with email " + email
@@ -76,7 +83,7 @@ public class UserService {
 
     // <--- get user by id --->
     public UserResponse getUserById(Long id) {
-        User user = userRepository.findById(id).orElseThrow(
+        User user = userRepository.findByUserIdAndIsDeletedFalse(id).orElseThrow(
                 () -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "user not found with id- " + id
@@ -88,7 +95,7 @@ public class UserService {
 
     // <--- get all the users --->
     public List<UserResponse> fetchAllUser() {
-        List<User> userList = userRepository.findAll();
+        List<User> userList = userRepository.findAllByIsDeletedFalse();
         List<UserResponse> userResponseList = new ArrayList<>();
         for (User user : userList) {
             userResponseList.add(convert(user));
@@ -101,7 +108,7 @@ public class UserService {
     @Transactional
     public UserResponse patchUser(UserPatchRequest request, Long id) {
 
-        User user = userRepository.findById(id).orElseThrow(
+        User user = userRepository.findByUserIdAndIsDeletedFalse(id).orElseThrow(
                 () -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "User not found with id: " + id
@@ -163,7 +170,7 @@ public class UserService {
     @Transactional
     // update user
     public UserResponse updateUser(Long id, UserUpdateRequest registrationRequest) {
-        User user = userRepository.findById(id).orElseThrow(
+        User user = userRepository.findByUserIdAndIsDeletedFalse(id).orElseThrow(
                 () -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "user not found with id " + id
@@ -178,7 +185,7 @@ public class UserService {
     // update password
     @Transactional
     public void updatePassword(Long id, ChangePasswordRequest request) {
-        User user = userRepository.findById(id).orElseThrow(
+        User user = userRepository.findByUserIdAndIsDeletedFalse(id).orElseThrow(
                 () -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "user not found"
@@ -208,13 +215,15 @@ public class UserService {
     @Transactional
     public void deleteUser(Long id) {
 
-        User user = userRepository.findById(id)
+        User user = userRepository.findByUserIdAndIsDeletedFalse(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "User not found with id: " + id
                 ));
 
-        userRepository.delete(user);
+        user.setDeleted(true);
+        user.setActive(false);
+        user.setDeletedAt(LocalDateTime.now());
     }
 
 }

@@ -1,13 +1,15 @@
 package com.example.vishal.ecommerce_backend.dto;
 
 import com.example.vishal.ecommerce_backend.enums.Role;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class UserResponse {
 
     private Long userId;
@@ -16,8 +18,4 @@ public class UserResponse {
     private String phoneNumber;
     private Role role;
     private LocalDateTime createdAt;
-
-    public UserResponse(Long userId, @NotBlank(message = "name is required")
-    String name, @NotBlank(message = "Email is required") @Email(message = "invalid email format") String email) {
-    }
 }

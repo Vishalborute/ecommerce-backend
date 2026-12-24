@@ -5,12 +5,14 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "Users")
 public class User {
 
@@ -35,6 +37,7 @@ public class User {
             regexp = "^[0-9]{10}$",
             message = "Phone number must contain 10 digits"
     )
+    @NotBlank
     @Column(nullable = false, unique = true)
     private String phoneNumber;
 
@@ -44,6 +47,11 @@ public class User {
 
     @Column(nullable = false)
     private boolean isActive = true;
+
+    @Column(nullable = false)
+    private boolean isDeleted = false;
+
+    private LocalDateTime deletedAt;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

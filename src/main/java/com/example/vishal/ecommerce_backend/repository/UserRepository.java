@@ -3,6 +3,7 @@ package com.example.vishal.ecommerce_backend.repository;
 import com.example.vishal.ecommerce_backend.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 //Query Method Derivation. -> derived methods
@@ -23,5 +24,11 @@ public interface UserRepository extends JpaRepository<User, Long> { // JpaReposi
     boolean existsByPhoneNumberAndUserIdNot(String number, Long userId);
 
     boolean existsByPhoneNumber(String number);
+
+    Optional<User> findByUserIdAndIsDeletedFalse(Long id);
+
+    List<User> findAllByIsDeletedFalse();
+
+    Optional<User> findByEmailAndIsDeletedFalse(String email);
 
 }
