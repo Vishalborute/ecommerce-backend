@@ -1,8 +1,8 @@
 package com.example.vishal.ecommerce_backend.service;
 
-import com.example.vishal.ecommerce_backend.dto.PatchRequestDTO;
-import com.example.vishal.ecommerce_backend.dto.ProductRequestDTO;
-import com.example.vishal.ecommerce_backend.dto.ProductResponseDTO;
+import com.example.vishal.ecommerce_backend.dto.PatchRequest;
+import com.example.vishal.ecommerce_backend.dto.ProductRequest;
+import com.example.vishal.ecommerce_backend.dto.ProductResponse;
 import com.example.vishal.ecommerce_backend.entity.Category;
 import com.example.vishal.ecommerce_backend.entity.Product;
 import com.example.vishal.ecommerce_backend.repository.ProductRepository;
@@ -14,7 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.awt.*;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -38,9 +37,9 @@ public class ProductService {
     }
 
     //method to convert Product -> productResponseDTO
-    private ProductResponseDTO convertToProductResponseDTO(Product product) {
+    private ProductResponse convertToProductResponseDTO(Product product) {
 
-        ProductResponseDTO responseDTO = new ProductResponseDTO();
+        ProductResponse responseDTO = new ProductResponse();
 
         responseDTO.setId(product.getId());
         responseDTO.setName(product.getName());
@@ -53,7 +52,7 @@ public class ProductService {
 
 
     // add product
-    public ProductResponseDTO addProduct(ProductRequestDTO requestDTO) {
+    public ProductResponse addProduct(ProductRequest requestDTO) {
 
         //validate if product name already exits or not
         if (productRepository.existsByName(requestDTO.getName())) {
@@ -75,7 +74,7 @@ public class ProductService {
 
 
     // get a product with an id
-    public ProductResponseDTO getProduct(Long id) {
+    public ProductResponse getProduct(Long id) {
         Product product = findProductById(id);
         return convertToProductResponseDTO(product);
     }
@@ -83,7 +82,7 @@ public class ProductService {
 
     // get all products
     // implemented pagination
-    public Page<ProductResponseDTO> getAllProducts(int page, int size, String sortBy, String direction) {
+    public Page<ProductResponse> getAllProducts(int page, int size, String sortBy, String direction) {
 
         if (!List.of("id", "name", "price").contains(sortBy)) {
             throw new ResponseStatusException(
@@ -112,7 +111,7 @@ public class ProductService {
     }
 
     //filter products
-    public List<ProductResponseDTO> getProductsByCategory(Long categoryId) {
+    public List<ProductResponse> getProductsByCategory(Long categoryId) {
         Category category = categoryService.getCategoryById(categoryId);
 
         List<Product> products = productRepository.findByCategoryId(category.getId());
@@ -123,7 +122,7 @@ public class ProductService {
 
 
     //update product
-    public ProductResponseDTO updateProduct(ProductRequestDTO requestDTO, Long id) {
+    public ProductResponse updateProduct(ProductRequest requestDTO, Long id) {
         Category category = categoryService.getCategoryById(requestDTO.getCategoryId());
 
         Product product = findProductById(id);
@@ -145,7 +144,7 @@ public class ProductService {
     }
 
     // update a specific data
-    public ProductResponseDTO patchProduct(PatchRequestDTO patchRequestDTO, Long id) {
+    public ProductResponse patchProduct(PatchRequest patchRequestDTO, Long id) {
         Product product = findProductById(id);
 
         if (patchRequestDTO.getName() != null) {
@@ -191,7 +190,7 @@ public class ProductService {
     }
 
     //search product
-    public List<ProductResponseDTO> searchProduct(String keyword) {
+    public List<ProductResponse> searchProduct(String keyword) {
 
         if (keyword == null || keyword.isBlank()) {
             throw new ResponseStatusException(
@@ -207,7 +206,7 @@ public class ProductService {
     }
 
     // <---filter products by price--->
-    public List<ProductResponseDTO> getProductsByPrice(BigDecimal minPrice, BigDecimal maxPrice) {
+    public List<ProductResponse> getProductsByPrice(BigDecimal minPrice, BigDecimal maxPrice) {
 
         if (minPrice.compareTo(BigDecimal.ZERO) < 0 ||
                 maxPrice.compareTo(BigDecimal.ZERO) < 0) {
@@ -231,8 +230,8 @@ public class ProductService {
     }
 
     // <---filter products by price greater than a given price--->
-    public List<ProductResponseDTO> getProductsByPriceGreaterThan(BigDecimal price){
-        if (price.compareTo(BigDecimal.ZERO) < 0){
+    public List<ProductResponse> getProductsByPriceGreaterThan(BigDecimal price) {
+        if (price.compareTo(BigDecimal.ZERO) < 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "price should be greater than 0"
@@ -246,8 +245,8 @@ public class ProductService {
     }
 
     // <---filter products by price less than a given price--->
-    public List<ProductResponseDTO> getProductsByPriceLessThan(BigDecimal price){
-        if (price.compareTo(BigDecimal.ZERO) < 0){
+    public List<ProductResponse> getProductsByPriceLessThan(BigDecimal price) {
+        if (price.compareTo(BigDecimal.ZERO) < 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "price should be greater than 0"

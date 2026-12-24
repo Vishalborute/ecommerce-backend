@@ -3,7 +3,7 @@ package com.example.vishal.ecommerce_backend.dto;
 import lombok.Data;
 
 @Data
-public class CategoryResponseDTO {
+public class CategoryResponse {
 
     private Long id;
     private String name;

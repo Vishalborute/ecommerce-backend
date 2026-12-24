@@ -5,7 +5,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-public class ProductResponseDTO {
+public class ProductResponse {
 
     private Long id;
     private String name;

@@ -1,7 +1,7 @@
 package com.example.vishal.ecommerce_backend.service;
 
-import com.example.vishal.ecommerce_backend.dto.CategoryRequestDTO;
-import com.example.vishal.ecommerce_backend.dto.CategoryResponseDTO;
+import com.example.vishal.ecommerce_backend.dto.CategoryRequest;
+import com.example.vishal.ecommerce_backend.dto.CategoryResponse;
 import com.example.vishal.ecommerce_backend.entity.Category;
 import com.example.vishal.ecommerce_backend.repository.CategoryRepository;
 import com.example.vishal.ecommerce_backend.repository.ProductRepository;
@@ -36,10 +36,10 @@ public class CategoryService {
     }
 
     // private method to convert category to convertToResponseDTO
-    private CategoryResponseDTO convertToResponseDTO(
+    private CategoryResponse convertToResponseDTO(
             Category category) {
 
-        CategoryResponseDTO responseDTO = new CategoryResponseDTO();
+        CategoryResponse responseDTO = new CategoryResponse();
 
         responseDTO.setId(category.getId());
         responseDTO.setName(category.getName());
@@ -60,7 +60,7 @@ public class CategoryService {
 
 
     // add category
-    public CategoryResponseDTO addCategory(CategoryRequestDTO requestDTO) {
+    public CategoryResponse addCategory(CategoryRequest requestDTO) {
 
         if (repository.existsByName(requestDTO.getName())) {
             throw new ResponseStatusException(
@@ -79,9 +79,9 @@ public class CategoryService {
 
 
     // get all the categories
-    public List<CategoryResponseDTO> getAllCategories() {
+    public List<CategoryResponse> getAllCategories() {
         List<Category> list = repository.findAll();
-        List<CategoryResponseDTO> responseDTO = new ArrayList<>();
+        List<CategoryResponse> responseDTO = new ArrayList<>();
 
         for (Category category : list) {
             responseDTO.add(convertToResponseDTO(category));
@@ -91,14 +91,14 @@ public class CategoryService {
     }
 
     // get category by id
-    public CategoryResponseDTO getById(Long id) {
+    public CategoryResponse getById(Long id) {
         Category category = findCategoryById(id);
         return convertToResponseDTO(category);
     }
 
 
     // update category
-    public CategoryResponseDTO updateCategory(CategoryRequestDTO requestDTO, Long id) {
+    public CategoryResponse updateCategory(CategoryRequest requestDTO, Long id) {
 
         Category category = findCategoryById(id);
 
