@@ -1,0 +1,34 @@
+$kind: http-request
+name: 'Create second user - success (201)'
+method: POST
+url: '{{base_url}}/api/users'
+order: 2000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{userBName}}",
+      "email": "{{userBEmail}}",
+      "password": "{{userBPassword}}",
+      "phoneNumber": "{{userBPhone}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 201", function () {
+        pm.response.to.have.status(201);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Second user created", function () {
+        const json = pm.response.json();
+        pm.expect(json.userId).to.be.a("number");
+        pm.collectionVariables.set('userBId', json.userId);
+      });

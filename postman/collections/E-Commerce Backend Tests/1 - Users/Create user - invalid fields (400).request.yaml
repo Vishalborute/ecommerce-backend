@@ -1,0 +1,36 @@
+$kind: http-request
+name: 'Create user - invalid fields (400)'
+method: POST
+url: '{{base_url}}/api/users'
+order: 5000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "",
+      "email": "not-an-email",
+      "password": "short",
+      "phoneNumber": "123"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Validation errors returned for: name, email, password, phoneNumber", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("name");
+        pm.expect(json).to.have.property("email");
+        pm.expect(json).to.have.property("password");
+        pm.expect(json).to.have.property("phoneNumber");
+      });

@@ -1,0 +1,20 @@
+$kind: http-request
+name: 'Search products - no match (200, empty)'
+method: GET
+url: '{{base_url}}/api/products/search?keyword={{noMatchKeyword}}'
+order: 16000
+queryParams:
+  - key: 'keyword'
+    value: '{{noMatchKeyword}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Empty array", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.be.an("array").that.is.empty;
+      });

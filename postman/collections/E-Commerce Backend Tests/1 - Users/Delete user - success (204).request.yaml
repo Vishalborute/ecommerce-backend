@@ -1,0 +1,20 @@
+$kind: http-request
+name: 'Delete user - success (204)'
+method: DELETE
+url: '{{base_url}}/api/users/{{userId}}'
+order: 33000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 204", function () {
+        pm.response.to.have.status(204);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Body is empty", function () {
+        pm.expect(pm.response.text()).to.eql("");
+      });

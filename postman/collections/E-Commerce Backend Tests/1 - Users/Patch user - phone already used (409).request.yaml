@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Patch user - phone already used (409)'
+method: PATCH
+url: '{{base_url}}/api/users/{{userId}}'
+order: 18000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "phoneNumber": "{{userBPhone}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 409", function () {
+        pm.response.to.have.status(409);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

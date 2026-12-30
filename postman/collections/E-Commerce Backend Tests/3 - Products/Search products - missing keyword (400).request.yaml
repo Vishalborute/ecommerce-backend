@@ -1,0 +1,16 @@
+$kind: http-request
+name: 'Search products - missing keyword (400)'
+method: GET
+url: '{{base_url}}/api/products/search'
+order: 17000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

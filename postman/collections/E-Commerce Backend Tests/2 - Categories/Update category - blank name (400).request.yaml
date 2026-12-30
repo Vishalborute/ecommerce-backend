@@ -1,0 +1,30 @@
+$kind: http-request
+name: 'Update category - blank name (400)'
+method: PUT
+url: '{{base_url}}/api/category/{{categoryId}}'
+order: 12000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "  "
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Validation errors returned for: name", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("name");
+      });

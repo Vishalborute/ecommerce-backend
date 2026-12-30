@@ -4,6 +4,12 @@ import com.example.vishal.ecommerce_backend.dto.*;
 import com.example.vishal.ecommerce_backend.entity.User;
 import com.example.vishal.ecommerce_backend.enums.Role;
 import com.example.vishal.ecommerce_backend.repository.UserRepository;
+import com.example.vishal.ecommerce_backend.specification.UserSpecification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -11,8 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 public class UserService {
@@ -73,7 +77,7 @@ public class UserService {
         User user = userRepository.findByEmailAndIsDeletedFalse(email).orElseThrow(
                 () -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "user with not found with email " + email
+                        "user not found with email " + email
                 )
         );
 
@@ -94,13 +98,34 @@ public class UserService {
 
 
     // <--- get all the users --->
-    public List<UserResponse> fetchAllUser() {
-        List<User> userList = userRepository.findAllByIsDeletedFalse();
-        List<UserResponse> userResponseList = new ArrayList<>();
-        for (User user : userList) {
-            userResponseList.add(convert(user));
-        }
-        return userResponseList;
+    public Page<UserResponse> fetchAllUser(int page, int size, String sortBy, String direction) {
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return userRepository.findAllByIsDeletedFalse(pageable)
+                .map(this::convert);
+    }
+
+    // find user by name
+    public Page<UserResponse> findByName(String name, int page, int size, String sortBy, String direction) {
+
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+        return userRepository.findAllByNameContainingIgnoreCaseAndIsDeletedFalse(name, pageable)
+                .map(this::convert);
+    }
+
+    // find user by role
+    public Page<UserResponse> findByRole(Role role, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        return userRepository.findAllByRoleAndIsDeletedFalse(role, pageable)
+                .map(this::convert);
     }
 
     // <---update specific field --->
@@ -224,6 +249,31 @@ public class UserService {
         user.setDeleted(true);
         user.setActive(false);
         user.setDeletedAt(LocalDateTime.now());
+    }
+
+    public Page<UserResponse> filterUsers(
+            String name,
+            Role role,
+            Boolean active,
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
+
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Specification<User> specification =
+                UserSpecification.isNotDeleted()
+                        .and(UserSpecification.hasName(name))
+                        .and(UserSpecification.hasRole(role))
+                        .and(UserSpecification.hasActiveStatus(active));
+
+        return userRepository.findAll(specification, pageable)
+                .map(this::convert);
     }
 
 }

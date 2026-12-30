@@ -1,0 +1,23 @@
+$kind: http-request
+name: 'Get product by id - success (200)'
+method: GET
+url: '{{base_url}}/api/products/{{productId}}'
+order: 7000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Returns the product", function () {
+        const json = pm.response.json();
+        pm.expect(json.id).to.eql(Number(pm.collectionVariables.get("productId")));
+        pm.expect(json.name).to.eql(pm.collectionVariables.get("productName"));
+        pm.expect(json.categoryId).to.eql(Number(pm.collectionVariables.get("categoryId")));
+      });

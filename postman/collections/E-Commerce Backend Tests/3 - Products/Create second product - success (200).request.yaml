@@ -1,0 +1,33 @@
+$kind: http-request
+name: 'Create second product - success (200)'
+method: POST
+url: '{{base_url}}/api/products'
+order: 2000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{productBName}}",
+      "price": {{productBPrice}},
+      "categoryId": {{categoryId}}
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Second product created", function () {
+        const json = pm.response.json();
+        pm.expect(json.id).to.be.a("number");
+        pm.collectionVariables.set('productBId', json.id);
+      });

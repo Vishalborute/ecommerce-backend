@@ -1,0 +1,31 @@
+$kind: http-request
+name: 'Update category - success (200)'
+method: PUT
+url: '{{base_url}}/api/category/{{categoryId}}'
+order: 10000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{categoryRenamed}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Category renamed", function () {
+        const json = pm.response.json();
+        pm.expect(json.name).to.eql(pm.collectionVariables.get("categoryRenamed"));
+        pm.collectionVariables.set('categoryName', json.name);
+      });

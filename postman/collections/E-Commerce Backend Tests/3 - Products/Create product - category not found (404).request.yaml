@@ -1,0 +1,27 @@
+$kind: http-request
+name: 'Create product - category not found (404)'
+method: POST
+url: '{{base_url}}/api/products'
+order: 4000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{productGhostName}}",
+      "price": 10.00,
+      "categoryId": {{missingId}}
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 404", function () {
+        pm.response.to.have.status(404);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

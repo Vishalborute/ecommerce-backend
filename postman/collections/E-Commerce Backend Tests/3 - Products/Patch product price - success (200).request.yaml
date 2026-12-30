@@ -1,0 +1,31 @@
+$kind: http-request
+name: 'Patch product price - success (200)'
+method: PATCH
+url: '{{base_url}}/api/products/{{productId}}'
+order: 36000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "price": 135.25
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Only price changed", function () {
+        const json = pm.response.json();
+        pm.expect(Number(json.price)).to.eql(135.25);
+        pm.expect(json.name).to.eql(pm.collectionVariables.get("productName"));
+      });

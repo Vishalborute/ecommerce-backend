@@ -1,15 +1,15 @@
 package com.example.vishal.ecommerce_backend.controller;
 
 import com.example.vishal.ecommerce_backend.dto.*;
+import com.example.vishal.ecommerce_backend.enums.Role;
 import com.example.vishal.ecommerce_backend.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("api/users")
@@ -44,9 +44,55 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<Page<UserResponse>> findByName(
+            @RequestParam String name,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "userId") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+        return ResponseEntity.ok(
+                userService.findByName(name, page, size, sortBy, direction)
+        );
+    }
+
+    @GetMapping("/filter/role")
+    public ResponseEntity<Page<UserResponse>> getUserByRole(
+            @RequestParam Role role,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ResponseEntity.ok(userService.findByRole(role, page, size));
+    }
+
+    @GetMapping("/filter")
+    public ResponseEntity<Page<UserResponse>> filterUsers(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Role role,
+            @RequestParam(required = false) Boolean active,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "userId") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+
+        return ResponseEntity.ok(
+                userService.filterUsers(
+                        name, role, active,
+                        page, size, sortBy, direction
+                )
+        );
+    }
+
     @GetMapping
-    public ResponseEntity<List<UserResponse>> getAllUsers() {
-        return ResponseEntity.ok(userService.fetchAllUser());
+    public ResponseEntity<Page<UserResponse>> fetchAllUser(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "userId") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
+
+        return ResponseEntity.ok(
+                userService.fetchAllUser(page, size, sortBy, direction)
+        );
     }
 
     @PatchMapping("{id}")
@@ -77,11 +123,6 @@ public class UserController {
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
-//         build() create actual responseEntity body
-//        noContent() is a static method of the ResponseEntity class
-//        in Spring that sets the HTTP status code to 204 No Content.
-//        It indicates that the request was successfully processed,
-//        but there is no data to return in the response body.
     }
 
 

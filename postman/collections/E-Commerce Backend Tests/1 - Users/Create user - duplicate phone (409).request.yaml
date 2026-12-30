@@ -1,0 +1,28 @@
+$kind: http-request
+name: 'Create user - duplicate phone (409)'
+method: POST
+url: '{{base_url}}/api/users'
+order: 4000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Dup Phone",
+      "email": "{{unusedEmail}}",
+      "password": "Passw0rd-dup",
+      "phoneNumber": "{{userPhone}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 409", function () {
+        pm.response.to.have.status(409);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

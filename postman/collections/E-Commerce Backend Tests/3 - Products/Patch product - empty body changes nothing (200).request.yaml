@@ -1,0 +1,24 @@
+$kind: http-request
+name: 'Patch product - empty body changes nothing (200)'
+method: PATCH
+url: '{{base_url}}/api/products/{{productId}}'
+order: 39000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {}
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Product unchanged", function () {
+        const json = pm.response.json();
+        pm.expect(json.name).to.eql(pm.collectionVariables.get("productName"));
+      });

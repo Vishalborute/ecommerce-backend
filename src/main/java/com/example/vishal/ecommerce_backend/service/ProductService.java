@@ -104,7 +104,6 @@ public class ProductService {
             sort = Sort.by(sortBy).ascending();
         }
 
-
         Pageable pageable = PageRequest.of(page, size, sort);
         Page<Product> products = productRepository.findAll(pageable);
         return products.map(this::convertToProductResponseDTO);

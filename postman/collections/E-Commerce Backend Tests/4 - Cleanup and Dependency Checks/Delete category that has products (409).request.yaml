@@ -1,0 +1,16 @@
+$kind: http-request
+name: 'Delete category that has products (409)'
+method: DELETE
+url: '{{base_url}}/api/category/{{categoryId}}'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 409", function () {
+        pm.response.to.have.status(409);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

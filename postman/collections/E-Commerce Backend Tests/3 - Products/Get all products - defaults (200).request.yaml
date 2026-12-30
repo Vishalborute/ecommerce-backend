@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Get all products - defaults (200)'
+method: GET
+url: '{{base_url}}/api/products/getAll'
+order: 10000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Page object with defaults page=0 size=10", function () {
+        const json = pm.response.json();
+        pm.expect(json.content).to.be.an("array");
+        pm.expect(json.content.length).to.be.at.most(10);
+        pm.expect(json.totalElements).to.be.at.least(2);
+        pm.expect(json.number).to.eql(0);
+        pm.expect(json.size).to.eql(10);
+      });

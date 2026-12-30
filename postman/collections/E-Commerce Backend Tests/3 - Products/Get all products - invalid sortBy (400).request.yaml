@@ -1,0 +1,19 @@
+$kind: http-request
+name: 'Get all products - invalid sortBy (400)'
+method: GET
+url: '{{base_url}}/api/products/getAll?sortBy=categoryId'
+order: 12000
+queryParams:
+  - key: 'sortBy'
+    value: 'categoryId'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

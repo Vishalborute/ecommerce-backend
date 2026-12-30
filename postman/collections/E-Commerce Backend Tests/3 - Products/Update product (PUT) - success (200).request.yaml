@@ -1,0 +1,35 @@
+$kind: http-request
+name: 'Update product (PUT) - success (200)'
+method: PUT
+url: '{{base_url}}/api/products/{{productId}}'
+order: 31000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{productPutName}}",
+      "price": 120.75,
+      "categoryId": {{categoryBId}}
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("All fields replaced; moved to second category", function () {
+        const json = pm.response.json();
+        pm.expect(json.name).to.eql(pm.collectionVariables.get("productPutName"));
+        pm.expect(Number(json.price)).to.eql(120.75);
+        pm.expect(json.categoryId).to.eql(Number(pm.collectionVariables.get("categoryBId")));
+        pm.collectionVariables.set('productName', json.name);
+      });

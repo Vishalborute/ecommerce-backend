@@ -1,0 +1,34 @@
+$kind: http-request
+name: 'Update product (PUT) - invalid fields (400)'
+method: PUT
+url: '{{base_url}}/api/products/{{productId}}'
+order: 35000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "",
+      "price": -1,
+      "categoryId": null
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Validation errors returned for: name, price, categoryId", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("name");
+        pm.expect(json).to.have.property("price");
+        pm.expect(json).to.have.property("categoryId");
+      });

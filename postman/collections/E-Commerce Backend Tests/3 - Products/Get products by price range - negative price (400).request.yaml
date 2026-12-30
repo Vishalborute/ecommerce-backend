@@ -1,0 +1,21 @@
+$kind: http-request
+name: 'Get products by price range - negative price (400)'
+method: GET
+url: '{{base_url}}/api/products/price?minPrice=-1&maxPrice=100'
+order: 23000
+queryParams:
+  - key: 'minPrice'
+    value: '-1'
+  - key: 'maxPrice'
+    value: '100'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

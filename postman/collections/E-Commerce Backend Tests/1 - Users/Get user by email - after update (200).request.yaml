@@ -1,0 +1,20 @@
+$kind: http-request
+name: 'Get user by email - after update (200)'
+method: GET
+url: '{{base_url}}/api/users/email?email={{userEmail}}'
+order: 24000
+queryParams:
+  - key: 'email'
+    value: '{{userEmail}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Email lookup reflects the PUT", function () {
+        const json = pm.response.json();
+        pm.expect(json.userId).to.eql(Number(pm.collectionVariables.get("userId")));
+      });

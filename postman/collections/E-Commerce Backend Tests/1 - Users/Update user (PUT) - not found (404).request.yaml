@@ -1,0 +1,27 @@
+$kind: http-request
+name: 'Update user (PUT) - not found (404)'
+method: PUT
+url: '{{base_url}}/api/users/{{missingId}}'
+order: 23000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Ghost",
+      "email": "{{unusedEmail}}",
+      "phoneNumber": "{{unusedPhone}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 404", function () {
+        pm.response.to.have.status(404);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

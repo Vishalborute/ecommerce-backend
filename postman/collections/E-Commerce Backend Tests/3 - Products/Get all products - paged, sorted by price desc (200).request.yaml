@@ -1,0 +1,33 @@
+$kind: http-request
+name: 'Get all products - paged, sorted by price desc (200)'
+method: GET
+url: '{{base_url}}/api/products/getAll?page=0&size=5&sortBy=price&direction=desc'
+order: 11000
+queryParams:
+  - key: 'page'
+    value: '0'
+  - key: 'size'
+    value: '5'
+  - key: 'sortBy'
+    value: 'price'
+  - key: 'direction'
+    value: 'desc'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("At most 5 items sorted by price descending", function () {
+        const json = pm.response.json();
+        pm.expect(json.content.length).to.be.at.most(5);
+        const prices = json.content.map(function (p) { return Number(p.price); });
+        const sorted = prices.slice().sort(function (a, b) { return b - a; });
+        pm.expect(prices).to.eql(sorted);
+      });

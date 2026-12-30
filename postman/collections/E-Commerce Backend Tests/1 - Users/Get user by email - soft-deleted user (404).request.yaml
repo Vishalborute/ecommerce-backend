@@ -1,0 +1,19 @@
+$kind: http-request
+name: 'Get user by email - soft-deleted user (404)'
+method: GET
+url: '{{base_url}}/api/users/email?email={{userEmail}}'
+order: 35000
+queryParams:
+  - key: 'email'
+    value: '{{userEmail}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 404", function () {
+        pm.response.to.have.status(404);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

@@ -11,12 +11,11 @@ public class UserPatchRequest {
     @Email(message = "Invalid email format")
     private String email;
 
-    private String password;
-
     @Pattern(
             regexp = "^[0-9]{10}",
             message = "phone number must contain 10 digits"
     )
     private String phoneNumber;
-
 }
+
+

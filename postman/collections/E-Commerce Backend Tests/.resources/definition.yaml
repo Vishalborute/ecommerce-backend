@@ -1,0 +1,43 @@
+$kind: collection
+description: |-
+  Automated positive and negative tests for the User, Category and Product APIs (24 endpoints).
+  Generated from the Spring Boot source. Run the folders in order (1 - Users, 2 - Categories, 3 - Products, 4 - Cleanup).
+  The first request generates unique data and stores IDs in collection variables automatically.
+variables:
+  base_url: http://localhost:8080
+  missingId: "999999999"
+  runId: ""
+  userName: ""
+  userEmail: ""
+  userPhone: ""
+  userPassword: ""
+  userBName: ""
+  userBEmail: ""
+  userBPhone: ""
+  userBPassword: ""
+  unusedEmail: ""
+  unusedPhone: ""
+  patchedName: ""
+  putName: ""
+  putEmail: ""
+  putPhone: ""
+  newPassword: ""
+  categoryName: ""
+  categoryBName: ""
+  categoryRenamed: ""
+  productName: ""
+  productBName: ""
+  productGhostName: ""
+  productPutName: ""
+  productPatchName: ""
+  productSearchUpper: ""
+  noMatchKeyword: ""
+  productPrice: ""
+  productBPrice: ""
+  userId: ""
+  userBId: ""
+  oldPassword: ""
+  categoryId: ""
+  categoryBId: ""
+  productId: ""
+  productBId: ""

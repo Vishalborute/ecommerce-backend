@@ -1,0 +1,30 @@
+$kind: http-request
+name: 'Patch product - negative price (400)'
+method: PATCH
+url: '{{base_url}}/api/products/{{productId}}'
+order: 43000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "price": -3
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Validation errors returned for: price", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("price");
+      });

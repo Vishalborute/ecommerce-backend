@@ -1,0 +1,27 @@
+$kind: http-request
+name: 'Get products price greater-than - success (200)'
+method: GET
+url: '{{base_url}}/api/products/price/greater-than?price=200'
+order: 26000
+queryParams:
+  - key: 'price'
+    value: '200'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("All prices above 200; includes second, excludes first", function () {
+        const json = pm.response.json();
+        json.forEach(function (p) { pm.expect(Number(p.price)).to.be.above(200); });
+        const ids = json.map(function (p) { return p.id; });
+        pm.expect(ids).to.include(Number(pm.collectionVariables.get("productBId")));
+        pm.expect(ids).to.not.include(Number(pm.collectionVariables.get("productId")));
+      });

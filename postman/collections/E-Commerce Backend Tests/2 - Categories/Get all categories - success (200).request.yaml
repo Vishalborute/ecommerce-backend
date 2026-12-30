@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Get all categories - success (200)'
+method: GET
+url: '{{base_url}}/api/category'
+order: 9000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Array containing both created categories", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.be.an("array");
+        const ids = json.map(function (c) { return c.id; });
+        pm.expect(ids).to.include(Number(pm.collectionVariables.get("categoryId")));
+        pm.expect(ids).to.include(Number(pm.collectionVariables.get("categoryBId")));
+        json.forEach(function (c) { pm.expect(c).to.have.all.keys("id", "name", "productCount"); });
+      });

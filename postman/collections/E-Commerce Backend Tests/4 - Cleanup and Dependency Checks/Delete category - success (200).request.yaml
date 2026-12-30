@@ -1,0 +1,20 @@
+$kind: http-request
+name: 'Delete category - success (200)'
+method: DELETE
+url: '{{base_url}}/api/category/{{categoryId}}'
+order: 6000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Body is \"Category deleted\"", function () {
+        pm.expect(pm.response.text()).to.eql("Category deleted");
+      });

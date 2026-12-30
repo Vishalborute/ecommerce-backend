@@ -1,0 +1,36 @@
+$kind: http-request
+name: 'Update user (PUT) - success (200)'
+method: PUT
+url: '{{base_url}}/api/users/{{userId}}'
+order: 21000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{putName}}",
+      "email": "{{putEmail}}",
+      "phoneNumber": "{{putPhone}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("All fields replaced", function () {
+        const json = pm.response.json();
+        pm.expect(json.name).to.eql(pm.collectionVariables.get("putName"));
+        pm.expect(json.email).to.eql(pm.collectionVariables.get("putEmail"));
+        pm.expect(json.phoneNumber).to.eql(pm.collectionVariables.get("putPhone"));
+        pm.collectionVariables.set('userEmail', json.email);
+        pm.collectionVariables.set('userPhone', json.phoneNumber);
+      });

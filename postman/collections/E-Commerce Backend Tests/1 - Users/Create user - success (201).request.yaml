@@ -1,0 +1,80 @@
+$kind: http-request
+name: 'Create user - success (201)'
+method: POST
+url: '{{base_url}}/api/users'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{userName}}",
+      "email": "{{userEmail}}",
+      "password": "{{userPassword}}",
+      "phoneNumber": "{{userPhone}}"
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      // Generates unique test data for this run (re-runnable; avoids unique-constraint collisions)
+      const uid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const phone = () => String(Math.floor(1000000000 + Math.random() * 9000000000));
+      const cv = pm.collectionVariables;
+      cv.set('runId', uid);
+      cv.set('userName', 'QA User ' + uid);
+      cv.set('userEmail', 'qa.' + uid + '@example.com');
+      cv.set('userPhone', phone());
+      cv.set('userPassword', 'Passw0rd-' + uid);
+      cv.set('userBName', 'QA User B ' + uid);
+      cv.set('userBEmail', 'qa.b.' + uid + '@example.com');
+      cv.set('userBPhone', phone());
+      cv.set('userBPassword', 'Passw0rd-B-' + uid);
+      cv.set('unusedEmail', 'qa.unused.' + uid + '@example.com');
+      cv.set('unusedPhone', phone());
+      cv.set('patchedName', 'Patched User ' + uid);
+      cv.set('putName', 'Put User ' + uid);
+      cv.set('putEmail', 'qa.put.' + uid + '@example.com');
+      cv.set('putPhone', phone());
+      cv.set('newPassword', 'NewPassw0rd-' + uid);
+      cv.set('categoryName', 'QA Category ' + uid);
+      cv.set('categoryBName', 'QA Category B ' + uid);
+      cv.set('categoryRenamed', 'QA Category Renamed ' + uid);
+      cv.set('productName', 'QA Product ' + uid);
+      cv.set('productBName', 'QA Product B ' + uid);
+      cv.set('productGhostName', 'QA Ghost Product ' + uid);
+      cv.set('productPutName', 'QA Product Put ' + uid);
+      cv.set('productPatchName', 'QA Product Patched ' + uid);
+      cv.set('productSearchUpper', ('QA Product ' + uid).toUpperCase());
+      cv.set('noMatchKeyword', 'zz-no-match-' + uid);
+      cv.set('productPrice', '100.50');
+      cv.set('productBPrice', '250.00');
+      ['userId','userBId','categoryId','categoryBId','productId','productBId','oldPassword'].forEach(function (k) { cv.unset(k); });
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 201", function () {
+        pm.response.to.have.status(201);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Response is JSON", function () {
+        pm.expect(pm.response.headers.get('Content-Type')).to.include('json');
+      });
+
+      pm.test("User created with expected fields and no password leak", function () {
+        const json = pm.response.json();
+        pm.expect(json.userId).to.be.a("number");
+        pm.expect(json.name).to.eql(pm.collectionVariables.get("userName"));
+        pm.expect(json.email).to.eql(pm.collectionVariables.get("userEmail"));
+        pm.expect(json.phoneNumber).to.eql(pm.collectionVariables.get("userPhone"));
+        pm.expect(json.role).to.eql("Customer");
+        pm.expect(json.createdAt).to.exist;
+        pm.expect(json).to.not.have.property("password");
+        pm.collectionVariables.set('userId', json.userId);
+      });

@@ -1,0 +1,19 @@
+$kind: http-request
+name: 'Get user by email - malformed email (400 or 404)'
+method: GET
+url: '{{base_url}}/api/users/email?email=not-an-email'
+order: 13000
+queryParams:
+  - key: 'email'
+    value: 'not-an-email'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 400 (param validation) or 404 (no such user)", function () {
+        pm.expect([400, 404]).to.include(pm.response.code);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

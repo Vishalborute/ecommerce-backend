@@ -1,0 +1,25 @@
+$kind: http-request
+name: 'Search products - by keyword (200)'
+method: GET
+url: '{{base_url}}/api/products/search?keyword={{productName}}'
+order: 14000
+queryParams:
+  - key: 'keyword'
+    value: '{{productName}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Contains the created product", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.be.an("array");
+        pm.expect(json.map(function (p) { return p.id; })).to.include(Number(pm.collectionVariables.get("productId")));
+      });

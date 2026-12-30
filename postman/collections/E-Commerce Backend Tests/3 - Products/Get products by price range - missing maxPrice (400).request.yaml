@@ -1,0 +1,19 @@
+$kind: http-request
+name: 'Get products by price range - missing maxPrice (400)'
+method: GET
+url: '{{base_url}}/api/products/price?minPrice=10'
+order: 24000
+queryParams:
+  - key: 'minPrice'
+    value: '10'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });

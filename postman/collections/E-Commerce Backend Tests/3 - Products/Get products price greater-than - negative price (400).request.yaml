@@ -1,0 +1,19 @@
+$kind: http-request
+name: 'Get products price greater-than - negative price (400)'
+method: GET
+url: '{{base_url}}/api/products/price/greater-than?price=-1'
+order: 27000
+queryParams:
+  - key: 'price'
+    value: '-1'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+
+      pm.test("Response time is under 5000 ms", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
